@@ -11,6 +11,7 @@
   <style>
     :root {
       --red: #dc2626;
+      --red-dan: #991b1b;
       --red-light: #fee2e2;
       --blue: #2563eb;
       --blue-light: #dbeafe;
@@ -129,6 +130,82 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
+    /* Mode Switcher (Standard vs Dan-Tuo) */
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .seg-control {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--red);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Dan-Tuo Sub-toolbar */
+    .dt-helper-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #78350f;
+    }
+    .dt-role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #fcd34d;
+    }
+    .role-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .role-btn.active-dan {
+      background: var(--red-dan);
+      color: #fff;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1.5px #f59e0b;
+    }
+    .role-btn.active-tuo {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
     /* Live Selection Metrics Bar */
     .live-metrics {
       display: grid;
@@ -141,7 +218,7 @@
       margin-bottom: 12px;
       text-align: center;
     }
-    .metric-cell .m-val { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .metric-cell .m-val { font-size: 13px; font-weight: 800; color: var(--text); }
     .metric-cell .m-lbl { font-size: 10.5px; color: var(--muted); }
 
     /* Zone Grouped Picker */
@@ -164,7 +241,7 @@
     @media (min-width: 560px) {
       .picker-grid { grid-template-columns: repeat(11, 1fr); }
     }
-    .ball-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .ball-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
     .pick-ball {
       width: 38px;
       height: 38px;
@@ -177,13 +254,35 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
       transition: transform 0.08s, background 0.12s;
     }
     .pick-ball:active { transform: scale(0.92); }
     .pick-ball.red { color: var(--red); border-color: #fecaca; }
     .pick-ball.red.selected { background: var(--red); color: #fff; border-color: var(--red); }
+    .pick-ball.red.dan-selected {
+      background: var(--red-dan);
+      color: #fff;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
     .pick-ball.blue { color: var(--blue); border-color: #bfdbfe; }
     .pick-ball.blue.selected { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .dt-corner-tag {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      font-size: 9px;
+      line-height: 1;
+      padding: 2px 3px;
+      border-radius: 4px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+    .dt-corner-dan { background: #f59e0b; color: #fff; }
+    .dt-corner-tuo { background: #0f172a; color: #fff; }
+
     .miss-tag { font-size: 10px; color: #94a3b8; line-height: 1; }
     .miss-tag.high { color: var(--amber); font-weight: 700; }
 
@@ -251,6 +350,15 @@
       color: var(--muted);
       margin-bottom: 8px;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dt-source-badge {
+      font-size: 10.5px;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
     }
     .prize-tag { font-weight: 700; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; }
     .prize-win { background: #fef3c7; color: #b45309; }
@@ -260,11 +368,7 @@
     .dim-ball { opacity: 0.4; }
 
     /* Analytics Controls & Bars */
-    .period-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .period-bar { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill-btn {
       border: 1px solid var(--border);
       background: #f8fafc;
@@ -275,32 +379,15 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .pill-btn.active {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
-    }
+    .pill-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
 
-    .bar-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
-    }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
     .bar-label { width: 64px; font-weight: 700; color: var(--text); flex-shrink: 0; }
-    .bar-track {
-      flex: 1;
-      height: 10px;
-      background: #f1f5f9;
-      border-radius: 999px;
-      overflow: hidden;
-    }
+    .bar-track { flex: 1; height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
     .bar-fill-red { height: 100%; background: var(--red); border-radius: 999px; }
     .bar-fill-blue { height: 100%; background: var(--blue); border-radius: 999px; }
     .bar-val { width: 78px; text-align: right; color: var(--muted); font-size: 11.5px; flex-shrink: 0; }
 
-    /* Zone Stack Bar */
     .zone-stack {
       display: flex;
       height: 24px;
@@ -315,7 +402,6 @@
     .zone-seg-2 { background: #f59e0b; display: flex; align-items: center; justify-content: center; }
     .zone-seg-3 { background: #3b82f6; display: flex; align-items: center; justify-content: center; }
 
-    /* Frequency & Omission Grid */
     .freq-table-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -336,7 +422,6 @@
     .freq-card.cold { background: #eff6ff; border-color: #bfdbfe; }
     .freq-meta { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
 
-    /* History Rows */
     .history-row {
       display: flex;
       justify-content: space-between;
@@ -348,13 +433,7 @@
     }
     .history-row:last-child { border-bottom: none; }
     .mini-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-    .mini-tag {
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: #f1f5f9;
-      color: #475569;
-    }
+    .mini-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: #f1f5f9; color: #475569; }
 
     /* Modal & Footer */
     .modal-backdrop {
@@ -426,34 +505,54 @@
   <!-- Tab 1: 模拟选号 -->
   <div id="tab-pick">
     <div class="card">
+      <!-- 玩法模式切换：普通选号 vs 胆拖选号 -->
+      <div class="mode-bar">
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" id="modeStdBtn" onclick="setPlayMode('standard')">普通选号</button>
+          <button type="button" class="seg-btn" id="modeDtBtn" onclick="setPlayMode('dantuo')">胆拖选号</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="toggleOmissionLabels()" id="toggleOmitBtn">隐藏遗漏</button>
+          <button class="btn" style="padding:4px 9px;font-size:12px;" id="quickOneBtn" onclick="handleQuickPickOne()">机选1注</button>
+          <button class="btn" style="padding:4px 9px;font-size:12px;" id="quickBatchBtn" onclick="quickPickBatch(5)">机选5注</button>
+          <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="clearSelection()">清空</button>
+        </div>
+      </div>
+
+      <!-- 胆拖模式操作指引与角色切换栏 -->
+      <div id="dtHelperPanel" class="dt-helper-box hidden">
+        <div><b>胆拖规则</b>：选 <b>1–5 个胆码</b>（每注必含）+ <b>至少 2 个拖码</b>（胆+拖总数 ≥ 7 个）+ <b>1 个或多个蓝球</b>，系统自动拆分为多注单式记录。</div>
+        <div class="dt-role-row">
+          <span style="font-weight:700;">当前点击红球设为：</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="role-btn active-dan" id="roleDanBtn" onclick="setDtRole('dan')">胆码 (必选 1~5个)</button>
+            <button type="button" class="role-btn" id="roleTuoBtn" onclick="setDtRole('tuo')">拖码 (备选 ≥2个)</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 实时形态指标栏 -->
       <div class="live-metrics">
         <div class="metric-cell">
           <div class="m-val" id="liveCountVal">0红 + 0蓝</div>
-          <div class="m-lbl">已选号码</div>
+          <div class="m-lbl" id="liveCountLbl">已选号码</div>
         </div>
         <div class="metric-cell">
-          <div class="m-val" id="liveOddEvenVal">--</div>
-          <div class="m-lbl">奇偶比</div>
+          <div class="m-val" id="liveMetric2Val">--</div>
+          <div class="m-lbl" id="liveMetric2Lbl">奇偶比</div>
         </div>
         <div class="metric-cell">
-          <div class="m-val" id="liveZoneVal">--</div>
-          <div class="m-lbl">三区比</div>
+          <div class="m-val" id="liveMetric3Val">--</div>
+          <div class="m-lbl" id="liveMetric3Lbl">三区比</div>
         </div>
         <div class="metric-cell">
-          <div class="m-val" id="liveSumVal">0</div>
-          <div class="m-lbl">红球和值</div>
+          <div class="m-val" id="liveMetric4Val">0</div>
+          <div class="m-lbl" id="liveMetric4Lbl">红球和值</div>
         </div>
       </div>
 
       <div class="card-header" style="margin-bottom:4px;">
-        <span class="card-title" style="color:var(--red)">红球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(选6个)</span></span>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="toggleOmissionLabels()" id="toggleOmitBtn">隐藏遗漏</button>
-          <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="quickPickOne()">机选1注</button>
-          <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="quickPickBatch(5)">机选5注</button>
-          <button class="btn" style="padding:4px 9px;font-size:12px;" onclick="clearSelection()">清空</button>
-        </div>
+        <span class="card-title" style="color:var(--red)" id="redSectionTitle">红球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(选6个)</span></span>
       </div>
 
       <div class="zone-label">一区 (01 - 11)</div>
@@ -466,7 +565,7 @@
       <div class="picker-grid" id="redGridZ3"></div>
 
       <div class="card-header" style="margin-top:12px;margin-bottom:6px;">
-        <span class="card-title" style="color:var(--blue)">蓝球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(选1个 · 01-16)</span></span>
+        <span class="card-title" style="color:var(--blue)" id="blueSectionTitle">蓝球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(选1个 · 01-16)</span></span>
       </div>
       <div class="picker-grid" id="blueGrid"></div>
 
@@ -507,7 +606,6 @@
 
   <!-- Tab 3: 数据分析（冷热号 / 奇偶 / 三区 / 和值 / 遗漏期） -->
   <div id="tab-analytics" class="hidden">
-    <!-- 样本周期切换栏 -->
     <div class="card" style="padding:12px 15px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <span style="font-size:13px;font-weight:700;">统计样本范围 <span class="badge" id="actualSampleBadge">10 期</span></span>
@@ -604,7 +702,7 @@
       <span class="card-title">跨设备同步码（免登录备份）</span>
       <button class="btn" style="padding:3px 9px;" onclick="closeSyncModal()">关闭</button>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin:0;">复制下方文本发送到另一台设备粘贴并点击“导入并覆盖”，即可无缝转移本地模拟记录。</p>
+    <p style="font-size:12px;color:var(--muted);margin:0;">复制下方文本发送到另一台设备粘贴并点击“导入覆盖”，即可无缝转移本地模拟记录。</p>
     <textarea id="syncTextArea" class="sync-area" placeholder="在此粘贴同步码..."></textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn" onclick="copySyncCode()">复制当前同步码</button>
@@ -619,6 +717,7 @@
 
 <script>
   const STORAGE_KEY = 'ssq_lite_tickets_v2';
+  const MAX_DANTUO_TICKETS = 500;
   const FALLBACK_DATA = [
     {"issue": "2026138", "date": "2026-12-01", "red": ["03", "08", "14", "19", "25", "31"], "blue": "07"},
     {"issue": "2026137", "date": "2026-11-29", "red": ["02", "11", "16", "22", "28", "33"], "blue": "12"},
@@ -633,8 +732,17 @@
   ];
 
   let draws = [];
+  let playMode = 'standard'; // 'standard' | 'dantuo'
+  let dtRole = 'dan';        // 'dan' | 'tuo'
+
+  // Standard selection state
   let selectedReds = new Set();
-  let selectedBlue = null;
+  let selectedBlues = new Set(); // Used for both modes (max 1 in standard, >=1 in dantuo)
+
+  // Dan-Tuo selection state
+  let danReds = new Set();
+  let tuoReds = new Set();
+
   let tickets = [];
   let showOmission = true;
 
@@ -645,6 +753,34 @@
   let historyExpanded = false;
 
   function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function comb(n, k) {
+    if (k < 0 || k > n) return 0;
+    if (k === 0 || k === n) return 1;
+    if (k > n / 2) k = n - k;
+    let res = 1;
+    for (let i = 1; i <= k; i++) {
+      res = (res * (n - i + 1)) / i;
+    }
+    return Math.round(res);
+  }
+
+  function getCombinations(arr, k) {
+    const result = [];
+    function backtrack(start, path) {
+      if (path.length === k) {
+        result.push([...path]);
+        return;
+      }
+      for (let i = start; i <= arr.length - (k - path.length); i++) {
+        path.push(arr[i]);
+        backtrack(i + 1, path);
+        path.pop();
+      }
+    }
+    backtrack(0, []);
+    return result;
+  }
 
   function analyzeDrawReds(reds) {
     let odd = 0, z1 = 0, z2 = 0, z3 = 0, sum = 0;
@@ -746,6 +882,34 @@
     sel.innerHTML = html;
   }
 
+  function setPlayMode(mode) {
+    playMode = mode;
+    document.getElementById('modeStdBtn').classList.toggle('active', mode === 'standard');
+    document.getElementById('modeDtBtn').classList.toggle('active', mode === 'dantuo');
+    document.getElementById('dtHelperPanel').classList.toggle('hidden', mode !== 'dantuo');
+    document.getElementById('quickBatchBtn').classList.toggle('hidden', mode === 'dantuo');
+    document.getElementById('quickOneBtn').textContent = mode === 'dantuo' ? '机选胆拖' : '机选1注';
+
+    if (mode === 'standard') {
+      document.getElementById('redSectionTitle').innerHTML = '红球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(选6个)</span>';
+      document.getElementById('blueSectionTitle').innerHTML = '蓝球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(选1个 · 01-16)</span>';
+      if (selectedBlues.size > 1) {
+        const first = Array.from(selectedBlues)[0];
+        selectedBlues = new Set([first]);
+      }
+    } else {
+      document.getElementById('redSectionTitle').innerHTML = '红球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(胆码1-5个 + 拖码≥2个)</span>';
+      document.getElementById('blueSectionTitle').innerHTML = '蓝球区 <span style="font-size:11.5px;font-weight:400;color:var(--muted)">(可多选 · 01-16)</span>';
+    }
+    updatePickerUI();
+  }
+
+  function setDtRole(role) {
+    dtRole = role;
+    document.getElementById('roleDanBtn').classList.toggle('active-dan', role === 'dan');
+    document.getElementById('roleTuoBtn').classList.toggle('active-tuo', role === 'tuo');
+  }
+
   function renderPickerGrids() {
     const { redMiss, blueMiss } = computeCurrentOmissions();
     const buildRedRange = (start, end, targetId) => {
@@ -756,7 +920,10 @@
         const missText = miss >= draws.length && draws.length >= 100 ? '100+' : `漏${miss}`;
         html += `
           <div class="ball-cell">
-            <button type="button" class="pick-ball red" id="rb-${code}" onclick="toggleRed('${code}')">${code}</button>
+            <button type="button" class="pick-ball red" id="rb-${code}" onclick="toggleRed('${code}')">
+              ${code}
+              <span class="dt-corner-tag hidden" id="rb-tag-${code}"></span>
+            </button>
             <span class="miss-tag ${miss >= 12 ? 'high' : ''} ${showOmission ? '' : 'hidden'}">${missText}</span>
           </div>`;
       }
@@ -789,79 +956,190 @@
   }
 
   function toggleRed(code) {
-    if (selectedReds.has(code)) {
-      selectedReds.delete(code);
-    } else {
-      if (selectedReds.size >= 6) {
-        alert('红球最多选择 6 个号码');
-        return;
+    if (playMode === 'standard') {
+      if (selectedReds.has(code)) {
+        selectedReds.delete(code);
+      } else {
+        if (selectedReds.size >= 6) {
+          alert('普通选号红球最多选择 6 个号码');
+          return;
+        }
+        selectedReds.add(code);
       }
-      selectedReds.add(code);
+    } else {
+      // Dan-Tuo mode
+      if (danReds.has(code)) {
+        danReds.delete(code);
+      } else if (tuoReds.has(code)) {
+        tuoReds.delete(code);
+      } else {
+        if (dtRole === 'dan') {
+          if (danReds.size >= 5) {
+            alert('胆码最多选择 5 个红球，已自动切换为拖码标记');
+            setDtRole('tuo');
+            tuoReds.add(code);
+          } else {
+            danReds.add(code);
+            if (danReds.size === 5) {
+              setDtRole('tuo');
+            }
+          }
+        } else {
+          tuoReds.add(code);
+        }
+      }
     }
     updatePickerUI();
   }
 
   function toggleBlue(code) {
-    selectedBlue = (selectedBlue === code) ? null : code;
+    if (playMode === 'standard') {
+      if (selectedBlues.has(code)) {
+        selectedBlues.clear();
+      } else {
+        selectedBlues = new Set([code]);
+      }
+    } else {
+      if (selectedBlues.has(code)) {
+        selectedBlues.delete(code);
+      } else {
+        selectedBlues.add(code);
+      }
+    }
     updatePickerUI();
+  }
+
+  function getDanTuoSummary() {
+    const d = danReds.size;
+    const t = tuoReds.size;
+    const b = selectedBlues.size;
+    const needFromTuo = 6 - d;
+    const isValid = d >= 1 && d <= 5 && t >= 2 && (d + t) >= 7 && b >= 1;
+    const bets = isValid ? comb(t, needFromTuo) * b : 0;
+    return { d, t, b, needFromTuo, isValid, bets, cost: bets * 2 };
   }
 
   function updatePickerUI() {
     for (let i = 1; i <= 33; i++) {
       const code = pad2(i);
       const el = document.getElementById('rb-' + code);
-      if (el) el.classList.toggle('selected', selectedReds.has(code));
+      const tag = document.getElementById('rb-tag-' + code);
+      if (!el || !tag) continue;
+
+      el.classList.remove('selected', 'dan-selected');
+      tag.classList.add('hidden');
+      tag.classList.remove('dt-corner-dan', 'dt-corner-tuo');
+
+      if (playMode === 'standard') {
+        if (selectedReds.has(code)) el.classList.add('selected');
+      } else {
+        if (danReds.has(code)) {
+          el.classList.add('dan-selected');
+          tag.textContent = '胆';
+          tag.classList.add('dt-corner-dan');
+          tag.classList.remove('hidden');
+        } else if (tuoReds.has(code)) {
+          el.classList.add('selected');
+          tag.textContent = '拖';
+          tag.classList.add('dt-corner-tuo');
+          tag.classList.remove('hidden');
+        }
+      }
     }
+
     for (let i = 1; i <= 16; i++) {
       const code = pad2(i);
       const el = document.getElementById('bb-' + code);
-      if (el) el.classList.toggle('selected', selectedBlue === code);
+      if (el) el.classList.toggle('selected', selectedBlues.has(code));
     }
 
-    const rArr = Array.from(selectedReds);
-    document.getElementById('liveCountVal').textContent = `${rArr.length}红 + ${selectedBlue ? 1 : 0}蓝`;
-    if (rArr.length > 0) {
-      const meta = analyzeDrawReds(rArr);
-      document.getElementById('liveOddEvenVal').textContent = meta.oddEven;
-      document.getElementById('liveZoneVal').textContent = meta.zoneRatio;
-      document.getElementById('liveSumVal').textContent = meta.sum;
+    const addBtn = document.getElementById('addTicketBtn');
+
+    if (playMode === 'standard') {
+      const rArr = Array.from(selectedReds);
+      document.getElementById('liveCountLbl').textContent = '已选号码';
+      document.getElementById('liveMetric2Lbl').textContent = '奇偶比';
+      document.getElementById('liveMetric3Lbl').textContent = '三区比';
+      document.getElementById('liveMetric4Lbl').textContent = '红球和值';
+
+      document.getElementById('liveCountVal').textContent = `${rArr.length}红 + ${selectedBlues.size}蓝`;
+      if (rArr.length > 0) {
+        const meta = analyzeDrawReds(rArr);
+        document.getElementById('liveMetric2Val').textContent = meta.oddEven;
+        document.getElementById('liveMetric3Val').textContent = meta.zoneRatio;
+        document.getElementById('liveMetric4Val').textContent = meta.sum;
+      } else {
+        document.getElementById('liveMetric2Val').textContent = '--';
+        document.getElementById('liveMetric3Val').textContent = '--';
+        document.getElementById('liveMetric4Val').textContent = '0';
+      }
+
+      const ok = rArr.length === 6 && selectedBlues.size === 1;
+      addBtn.disabled = !ok;
+      addBtn.textContent = '加入模拟记录 (2模拟币)';
     } else {
-      document.getElementById('liveOddEvenVal').textContent = '--';
-      document.getElementById('liveZoneVal').textContent = '--';
-      document.getElementById('liveSumVal').textContent = '0';
+      const info = getDanTuoSummary();
+      document.getElementById('liveCountLbl').textContent = '胆拖分布';
+      document.getElementById('liveMetric2Lbl').textContent = '拆分注数';
+      document.getElementById('liveMetric3Lbl').textContent = '模拟投入';
+      document.getElementById('liveMetric4Lbl').textContent = '胆码和值';
+
+      document.getElementById('liveCountVal').textContent = `${info.d}胆${info.t}拖+${info.b}蓝`;
+      document.getElementById('liveMetric2Val').textContent = info.isValid ? `${info.bets} 注` : '未满条件';
+      document.getElementById('liveMetric3Val').textContent = info.isValid ? `${info.cost} 币` : '--';
+      const danSum = Array.from(danReds).reduce((acc, c) => acc + parseInt(c, 10), 0);
+      document.getElementById('liveMetric4Val').textContent = danSum;
+
+      if (!info.isValid) {
+        addBtn.disabled = true;
+        if (info.d === 0) addBtn.textContent = '请至少选择 1 个胆码';
+        else if (info.t < 2 || info.d + info.t < 7) addBtn.textContent = `还需补选拖码 (胆+拖≥7个)`;
+        else addBtn.textContent = '请至少选择 1 个蓝球';
+      } else if (info.bets > MAX_DANTUO_TICKETS) {
+        addBtn.disabled = true;
+        addBtn.textContent = `单次拆单上限 ${MAX_DANTUO_TICKETS} 注 (当前 ${info.bets} 注)`;
+      } else {
+        addBtn.disabled = false;
+        addBtn.textContent = `一键拆单加入 (${info.bets}注 · ${info.cost}模拟币)`;
+      }
     }
-    document.getElementById('addTicketBtn').disabled = !(rArr.length === 6 && selectedBlue !== null);
   }
 
-  function generateRandomOne() {
+  function generateRandomPool(count) {
     const pool = Array.from({length: 33}, (_, i) => pad2(i + 1));
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    return {
-      reds: pool.slice(0, 6).sort(),
-      blue: pad2(Math.floor(Math.random() * 16) + 1)
-    };
+    return pool.slice(0, count);
   }
 
-  function quickPickOne() {
-    const one = generateRandomOne();
-    selectedReds = new Set(one.reds);
-    selectedBlue = one.blue;
-    updatePickerUI();
+  function handleQuickPickOne() {
+    if (playMode === 'standard') {
+      selectedReds = new Set(generateRandomPool(6));
+      selectedBlues = new Set([pad2(Math.floor(Math.random() * 16) + 1)]);
+      updatePickerUI();
+    } else {
+      // Quick pick a balanced 2-Dan + 5-Tuo + 1-Blue (10 bets)
+      const picked = generateRandomPool(7);
+      danReds = new Set(picked.slice(0, 2));
+      tuoReds = new Set(picked.slice(2, 7));
+      selectedBlues = new Set([pad2(Math.floor(Math.random() * 16) + 1)]);
+      setDtRole('tuo');
+      updatePickerUI();
+    }
   }
 
   function quickPickBatch(count) {
     const issue = document.getElementById('targetIssueSelect').value;
+    const nowStr = new Date().toLocaleString('zh-CN', {hour12: false});
     for (let i = 0; i < count; i++) {
-      const one = generateRandomOne();
       tickets.unshift({
         id: Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
         issue,
-        red: one.reds,
-        blue: one.blue,
-        createdAt: new Date().toLocaleString('zh-CN', {hour12: false})
+        red: generateRandomPool(6).sort(),
+        blue: pad2(Math.floor(Math.random() * 16) + 1),
+        createdAt: nowStr
       });
     }
     saveTickets();
@@ -871,20 +1149,52 @@
 
   function clearSelection() {
     selectedReds.clear();
-    selectedBlue = null;
+    selectedBlues.clear();
+    danReds.clear();
+    tuoReds.clear();
+    setDtRole('dan');
     updatePickerUI();
   }
 
   function addCurrentTicket() {
-    if (selectedReds.size !== 6 || !selectedBlue) return;
     const issue = document.getElementById('targetIssueSelect').value;
-    tickets.unshift({
-      id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      issue,
-      red: Array.from(selectedReds).sort(),
-      blue: selectedBlue,
-      createdAt: new Date().toLocaleString('zh-CN', {hour12: false})
-    });
+    const nowStr = new Date().toLocaleString('zh-CN', {hour12: false});
+
+    if (playMode === 'standard') {
+      if (selectedReds.size !== 6 || selectedBlues.size !== 1) return;
+      tickets.unshift({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        issue,
+        red: Array.from(selectedReds).sort(),
+        blue: Array.from(selectedBlues)[0],
+        createdAt: nowStr
+      });
+    } else {
+      const info = getDanTuoSummary();
+      if (!info.isValid || info.bets > MAX_DANTUO_TICKETS) return;
+      const danArr = Array.from(danReds).sort();
+      const tuoArr = Array.from(tuoReds).sort();
+      const blueArr = Array.from(selectedBlues).sort();
+      const tuoCombos = getCombinations(tuoArr, info.needFromTuo);
+      const tagLabel = `胆拖 ${info.d}胆${info.t}拖`;
+
+      const newItems = [];
+      tuoCombos.forEach((tc, idx1) => {
+        const fullReds = [...danArr, ...tc].sort();
+        blueArr.forEach((bCode, idx2) => {
+          newItems.push({
+            id: `${Date.now()}-${idx1}-${idx2}-${Math.random().toString(36).slice(2, 5)}`,
+            issue,
+            red: fullReds,
+            blue: bCode,
+            dtTag: tagLabel,
+            createdAt: nowStr
+          });
+        });
+      });
+      tickets = [...newItems, ...tickets];
+    }
+
     saveTickets();
     clearSelection();
     renderTickets();
@@ -927,10 +1237,12 @@
           return `<span class="ball ball-sm ball-red-solid ${draw && !hit ? 'dim-ball' : ''} ${draw && hit ? 'hit-ring' : ''}">${r}</span>`;
         }).join('') + `<span class="ball ball-sm ball-blue-solid ${draw && !res.hitBlue ? 'dim-ball' : ''} ${draw && res.hitBlue ? 'hit-ring' : ''}">${t.blue}</span>`;
 
+        const dtBadge = t.dtTag ? `<span class="dt-source-badge">${t.dtTag}</span>` : '';
+
         return `
           <div class="ticket-item">
             <div class="ticket-top">
-              <span>第 <b>${t.issue}</b> 期 · ${t.createdAt}</span>
+              <span>第 <b>${t.issue}</b> 期 ${dtBadge} · ${t.createdAt}</span>
               <span class="prize-tag ${tagClass}">${res.label}</span>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1070,15 +1382,11 @@
         </div>`;
     }).join('');
 
-    // 4 & 5. Frequency & Omission
     renderFreqAndOmission(sample);
-
-    // History List
     renderHistoryRows(analyzed);
   }
 
   function renderSumSvgChart(analyzedDesc) {
-    // Chronological order (oldest -> newest)
     const chrono = [...analyzedDesc].reverse();
     const len = chrono.length;
     if (len < 2) {
@@ -1148,7 +1456,6 @@
     const { redMiss, blueMiss } = computeCurrentOmissions();
     const curMissMap = isRed ? redMiss : blueMiss;
 
-    // Chronological sample to compute max omission within sample window
     const chronoSample = [...sample].reverse();
     const items = [];
 
