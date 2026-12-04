@@ -1,7 +1,7 @@
 name: Auto Update Double Color Ball Data
 
 on:
-    schedule:
+  schedule:
     # 双色球每周二、四、日 21:15 开奖（北京时间 = UTC+8）
     # 对应北京时间：21:40、22:15、23:05（覆盖开奖与深夜奖池结算更新）
     - cron: '40 13 * * 2,4,0'
@@ -9,7 +9,6 @@ on:
     - cron: '05 15 * * 2,4,0'
     # 次日北京时间 08:30 兜底补抓（对应周三、周五、周一 UTC 00:30）
     - cron: '30 0 * * 3,5,1'
-
   workflow_dispatch: # 支持在 GitHub 网页端手动点击运行测试
 
 permissions:
